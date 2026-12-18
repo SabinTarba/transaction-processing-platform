@@ -16,8 +16,6 @@ services:
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
-    volumes:
-      - kafka-data:/var/lib/kafka/data
     healthcheck:
       test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list"]
       interval: 10s
@@ -25,20 +23,22 @@ services:
       retries: 10
 
   transaction-db:
-    image: postgres:17-alpine
+    image: gvenzl/oracle-free:23-slim-faststart
     ports:
-      - "5433:5432"
+      - "1521:1521"
     environment:
-      POSTGRES_DB: transactions
-      POSTGRES_USER: transactions
-      POSTGRES_PASSWORD: transactions
+      ORACLE_PASSWORD: transactions
+      ORACLE_DATABASE: transactions
+      APP_USER: transactions
+      APP_USER_PASSWORD: transactions
     volumes:
-      - transaction-data:/var/lib/postgresql/data
+      - transaction-data:/opt/oracle/oradata
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U transactions -d transactions"]
+      test: ["CMD", "healthcheck.sh"]
       interval: 5s
       timeout: 5s
       retries: 10
+      start_period: 5m
 
   transaction-service:
     build: ./transaction-service
@@ -46,7 +46,7 @@ services:
       - "8081:8080"
     environment:
       SERVER_PORT: 8080
-      SPRING_DATASOURCE_URL: jdbc:postgresql://transaction-db:5432/transactions
+      SPRING_DATASOURCE_URL: jdbc:oracle:thin:@//transaction-db:1521/transactions
       SPRING_DATASOURCE_USERNAME: transactions
       SPRING_DATASOURCE_PASSWORD: transactions
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
@@ -55,22 +55,23 @@ services:
         condition: service_healthy
       kafka:
         condition: service_healthy
-
   payment-db:
-    image: postgres:17-alpine
+    image: gvenzl/oracle-free:23-slim-faststart
     ports:
-      - "5434:5432"
+      - "1522:1521"
     environment:
-      POSTGRES_DB: payments
-      POSTGRES_USER: payments
-      POSTGRES_PASSWORD: payments
+      ORACLE_PASSWORD: payments
+      ORACLE_DATABASE: payments
+      APP_USER: payments
+      APP_USER_PASSWORD: payments
     volumes:
-      - payment-data:/var/lib/postgresql/data
+      - payment-data:/opt/oracle/oradata
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U payments -d payments"]
+      test: ["CMD", "healthcheck.sh"]
       interval: 5s
       timeout: 5s
       retries: 10
+      start_period: 5m
 
   payment-service:
     build: ./payment-service
@@ -78,7 +79,7 @@ services:
       - "8082:8080"
     environment:
       SERVER_PORT: 8080
-      SPRING_DATASOURCE_URL: jdbc:postgresql://payment-db:5432/payments
+      SPRING_DATASOURCE_URL: jdbc:oracle:thin:@//payment-db:1521/payments
       SPRING_DATASOURCE_USERNAME: payments
       SPRING_DATASOURCE_PASSWORD: payments
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
@@ -87,22 +88,23 @@ services:
         condition: service_healthy
       kafka:
         condition: service_healthy
-
   fraud-db:
-    image: postgres:17-alpine
+    image: gvenzl/oracle-free:23-slim-faststart
     ports:
-      - "5435:5432"
+      - "1523:1521"
     environment:
-      POSTGRES_DB: fraud
-      POSTGRES_USER: fraud
-      POSTGRES_PASSWORD: fraud
+      ORACLE_PASSWORD: fraud
+      ORACLE_DATABASE: fraud
+      APP_USER: fraud
+      APP_USER_PASSWORD: fraud
     volumes:
-      - fraud-data:/var/lib/postgresql/data
+      - fraud-data:/opt/oracle/oradata
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U fraud -d fraud"]
+      test: ["CMD", "healthcheck.sh"]
       interval: 5s
       timeout: 5s
       retries: 10
+      start_period: 5m
 
   fraud-service:
     build: ./fraud-service
@@ -110,7 +112,7 @@ services:
       - "8083:8080"
     environment:
       SERVER_PORT: 8080
-      SPRING_DATASOURCE_URL: jdbc:postgresql://fraud-db:5432/fraud
+      SPRING_DATASOURCE_URL: jdbc:oracle:thin:@//fraud-db:1521/fraud
       SPRING_DATASOURCE_USERNAME: fraud
       SPRING_DATASOURCE_PASSWORD: fraud
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
@@ -121,20 +123,22 @@ services:
         condition: service_healthy
 
   ledger-db:
-    image: postgres:17-alpine
+    image: gvenzl/oracle-free:23-slim-faststart
     ports:
-      - "5436:5432"
+      - "1524:1521"
     environment:
-      POSTGRES_DB: ledger
-      POSTGRES_USER: ledger
-      POSTGRES_PASSWORD: ledger
+      ORACLE_PASSWORD: ledger
+      ORACLE_DATABASE: ledger
+      APP_USER: ledger
+      APP_USER_PASSWORD: ledger
     volumes:
-      - ledger-data:/var/lib/postgresql/data
+      - ledger-data:/opt/oracle/oradata
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ledger -d ledger"]
+      test: ["CMD", "healthcheck.sh"]
       interval: 5s
       timeout: 5s
       retries: 10
+      start_period: 5m
 
   ledger-service:
     build: ./ledger-service
@@ -142,7 +146,7 @@ services:
       - "8084:8080"
     environment:
       SERVER_PORT: 8080
-      SPRING_DATASOURCE_URL: jdbc:postgresql://ledger-db:5432/ledger
+      SPRING_DATASOURCE_URL: jdbc:oracle:thin:@//ledger-db:1521/ledger
       SPRING_DATASOURCE_USERNAME: ledger
       SPRING_DATASOURCE_PASSWORD: ledger
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
@@ -153,7 +157,6 @@ services:
         condition: service_healthy
 
 volumes:
-  kafka-data:
   transaction-data:
   payment-data:
   fraud-data:

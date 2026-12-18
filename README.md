@@ -1,6 +1,6 @@
 # Transaction Processing Platform
 
-Four independent Spring Boot services, each with its own PostgreSQL database:
+Four independent Spring Boot services, each with its own Oracle Database Free instance:
 
 | Service | Responsibility | Local URL |
 | --- | --- | --- |
@@ -26,8 +26,7 @@ From the project root:
 docker compose up --build
 ```
 
-Stop the containers with `Ctrl+C`, or run `docker compose down`. To also remove
-the local database volumes, run `docker compose down --volumes`.
+Stop the containers with `Ctrl+C`, or run `docker compose down`.
 
 The database credentials in `docker-compose.yml` are development-only defaults;
 replace them with managed secrets before using this setup outside local development.
@@ -37,7 +36,7 @@ replace them with managed secrets before using this setup outside local developm
 Spring Boot DevTools is included in each service. To run services from your IDE
 with automatic restarts when compiled classes change, start only Kafka and the
 databases in Docker. If the full Compose stack is already running, stop it
-first; named database and Kafka volumes are retained:
+first:
 
 ```powershell
 docker compose down
@@ -47,8 +46,8 @@ docker compose up -d kafka transaction-db payment-db fraud-db ledger-db
 Then open a service folder in your IDE and run its main application class (or
 run `mvn spring-boot:run` from that service folder). Enable automatic project
 build in your IDE so DevTools can detect code changes and restart the app.
-Local defaults use ports `8081`–`8084` for the apps, `5433`–`5436` for their
-databases, and `9094` for Kafka.
+Local defaults use ports `8081`–`8084` for the apps, `1521`–`1524` for their
+Oracle databases, and `9094` for Kafka.
 
 When ready to test the container image, stop the IDE-run app and run
 `docker compose up -d --build <service-name>` (for example,
